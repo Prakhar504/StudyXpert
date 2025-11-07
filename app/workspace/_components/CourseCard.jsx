@@ -176,7 +176,7 @@ function CourseCard({course}) {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-purple-600">
                   <Sparkles className="h-4 w-4" />
-                  <span className="text-sm font-semibold">You're now enrolled in</span>
+                  <span className="text-sm font-semibold">You&apos;re now enrolled in</span>
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white line-clamp-2">
                   {courseName}

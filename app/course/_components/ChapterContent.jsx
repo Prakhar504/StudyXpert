@@ -20,6 +20,69 @@ function ChapterContent({courseInfo, refreshData }){
   console.log('ChapterContent - selectedChapterIndex:', selectedChapterIndex);
   console.log('ChapterContent - courseId:', courseId);
   
+  // Hooks must be called unconditionally at the top level of the component.
+  // Move state and effects here so they are always invoked in the same order.
+  const [localCompleted, setLocalCompleted] = useState([]);
+  useEffect(() => {
+    const normalized = (enroll?.completedChapters || [])
+      .map((v) => Number(v))
+      .filter((v) => Number.isFinite(v));
+    setLocalCompleted(normalized);
+  }, [enroll?.completedChapters]);
+
+  /* eslint-disable react-hooks/exhaustive-deps */
+  useEffect(() => {
+    const addCopyButtons = () => {
+      const codeBlocks = document.querySelectorAll('.enhanced-content pre');
+      codeBlocks.forEach((block) => {
+        if (block.querySelector('.copy-button')) return;
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.innerHTML = '📋 Copy';
+        button.style.cssText = `
+          position: absolute;
+          top: 0.75rem;
+          right: 0.75rem;
+          padding: 0.375rem 0.75rem;
+          background: rgba(147, 51, 234, 0.9);
+          color: white;
+          border: none;
+          border-radius: 0.5rem;
+          font-size: 0.75rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s;
+          z-index: 10;
+        `;
+        button.addEventListener('mouseenter', () => {
+          button.style.background = 'rgba(168, 85, 247, 1)';
+          button.style.transform = 'scale(1.05)';
+        });
+        button.addEventListener('mouseleave', () => {
+          button.style.background = 'rgba(147, 51, 234, 0.9)';
+          button.style.transform = 'scale(1)';
+        });
+        button.addEventListener('click', () => {
+          const code = block.querySelector('code');
+          const text = code?.textContent || '';
+          navigator.clipboard.writeText(text).then(() => {
+            button.innerHTML = '✓ Copied!';
+            button.style.background = 'rgba(34, 197, 94, 0.9)';
+            setTimeout(() => {
+              button.innerHTML = '📋 Copy';
+              button.style.background = 'rgba(147, 51, 234, 0.9)';
+            }, 2000);
+          });
+        });
+        block.style.position = 'relative';
+        block.appendChild(button);
+      });
+    };
+    const timer = setTimeout(addCopyButtons, 100);
+    return () => clearTimeout(timer);
+  }, [selectedChapterIndex]);
+  /* eslint-enable react-hooks/exhaustive-deps */
+  
   // Handle loading state
   if (!courseInfo || courseInfo.length === 0) {
     return (
@@ -86,74 +149,7 @@ function ChapterContent({courseInfo, refreshData }){
   
   const readingTime = calculateReadingTime();
   
-  // Track completed chapters locally for optimistic UI and ensure numeric values
-  const [localCompleted, setLocalCompleted] = useState([]);
-  useEffect(() => {
-    const normalized = (enroll?.completedChapters || [])
-      .map((v) => Number(v))
-      .filter((v) => Number.isFinite(v));
-    setLocalCompleted(normalized);
-  }, [enroll?.completedChapters]);
   
-  // Add copy buttons to code blocks
-  useEffect(() => {
-    const addCopyButtons = () => {
-      const codeBlocks = document.querySelectorAll('.enhanced-content pre');
-      codeBlocks.forEach((block) => {
-        // Check if button already exists
-        if (block.querySelector('.copy-button')) return;
-        
-        const button = document.createElement('button');
-        button.className = 'copy-button';
-        button.innerHTML = '📋 Copy';
-        button.style.cssText = `
-          position: absolute;
-          top: 0.75rem;
-          right: 0.75rem;
-          padding: 0.375rem 0.75rem;
-          background: rgba(147, 51, 234, 0.9);
-          color: white;
-          border: none;
-          border-radius: 0.5rem;
-          font-size: 0.75rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.2s;
-          z-index: 10;
-        `;
-        
-        button.addEventListener('mouseenter', () => {
-          button.style.background = 'rgba(168, 85, 247, 1)';
-          button.style.transform = 'scale(1.05)';
-        });
-        
-        button.addEventListener('mouseleave', () => {
-          button.style.background = 'rgba(147, 51, 234, 0.9)';
-          button.style.transform = 'scale(1)';
-        });
-        
-        button.addEventListener('click', () => {
-          const code = block.querySelector('code');
-          const text = code?.textContent || '';
-          navigator.clipboard.writeText(text).then(() => {
-            button.innerHTML = '✓ Copied!';
-            button.style.background = 'rgba(34, 197, 94, 0.9)';
-            setTimeout(() => {
-              button.innerHTML = '📋 Copy';
-              button.style.background = 'rgba(147, 51, 234, 0.9)';
-            }, 2000);
-          });
-        });
-        
-        block.style.position = 'relative';
-        block.appendChild(button);
-      });
-    };
-    
-    // Add buttons after content loads
-    const timer = setTimeout(addCopyButtons, 100);
-    return () => clearTimeout(timer);
-  }, [selectedChapterIndex, topics]);
   
   console.log('ChapterContent - topics:', topics);
   console.log('ChapterContent - videoData:', videoData);

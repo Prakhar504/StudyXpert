@@ -16,7 +16,7 @@ function ChapterListSidebar({ courseInfo }) {
       const enroll = courseInfo?.[0]?.enrollCourseTable || courseInfo?.[0]?.enrollCourse;
       
       // Get sidebar state for collapse/expand functionality
-      const { open, isMobile } = useSidebar();
+      const { open} = useSidebar();
       
       // Track the selected topic for visual highlighting
       const [selectedTopic, setSelectedTopic] = useState({ chapterIndex: null, topicIndex: null });

@@ -1,10 +1,10 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { UserButton, SignUpButton, useUser } from "@clerk/nextjs";
 import Link from "next/link";
-import Image from "next/image";
+
 import { motion } from "framer-motion";
-import { BookOpen, Sparkles, TrendingUp, Users, Award, Zap, ArrowRight, CheckCircle2 } from "lucide-react";
+import { BookOpen, Sparkles, TrendingUp, Users, Award, Zap, ArrowRight,} from "lucide-react";
 
 const HomePage = () => {
   const { isLoaded, isSignedIn } = useUser();

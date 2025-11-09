@@ -4,15 +4,18 @@ import React from 'react';
 import {
   Dialog,
   DialogContent,
-  
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Sparkles, PlayCircle } from 'lucide-react';
+import { CheckCircle2, Sparkles, PlayCircle, LoaderCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
+import axios from 'axios';
+import { toast } from 'sonner';
 
 function CourseSuccessDialog({ open, onOpenChange, courseId, courseName, stats }) {
   const router = useRouter();
+  const [enrolling, setEnrolling] = React.useState(false);
 
   React.useEffect(() => {
     if (open) {
@@ -47,9 +50,33 @@ function CourseSuccessDialog({ open, onOpenChange, courseId, courseName, stats }
     }
   }, [open]);
 
-  const handleEnrollNow = () => {
-    // Redirect to the course view page to start learning
-    router.push(`/course/${courseId}`);
+  const handleEnrollNow = async () => {
+    // First enroll the user in the course, then redirect
+    try {
+      setEnrolling(true);
+      const result = await axios.post('/api/enroll-course', {
+        courseId: courseId
+      });
+      
+      if (result.data.res) {
+        // Already enrolled (shouldn't happen but handle it)
+        toast.success('Already enrolled! Redirecting...');
+      } else {
+        toast.success('Enrolled successfully! Starting your course...');
+      }
+      
+      // Wait a moment for the toast, then redirect
+      setTimeout(() => {
+        router.push(`/course/${courseId}`);
+      }, 800);
+      
+    } catch (error) {
+      console.error('Enrollment error:', error);
+      toast.error('Failed to enroll', {
+        description: error.response?.data?.error || 'Please try again'
+      });
+      setEnrolling(false);
+    }
   };
 
   const handleGoToDashboard = () => {
@@ -69,7 +96,7 @@ function CourseSuccessDialog({ open, onOpenChange, courseId, courseName, stats }
               <CheckCircle2 className="relative h-16 w-16 text-white drop-shadow-lg" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold mb-2">🎉 Course Ready!</h2>
+              <DialogTitle className="text-3xl font-bold mb-2">🎉 Course Ready!</DialogTitle>
               <p className="text-purple-100 text-sm">
                 Your learning journey is about to begin
               </p>
@@ -116,10 +143,20 @@ function CourseSuccessDialog({ open, onOpenChange, courseId, courseName, stats }
           <div className="space-y-3">
             <Button
               onClick={handleEnrollNow}
+              disabled={enrolling}
               className="w-full h-12 text-base bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-700 hover:to-purple-600 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/40 transition-all duration-300 gap-2 group"
             >
-              <PlayCircle className="h-5 w-5 group-hover:scale-110 transition-transform" />
-              Start Learning Now
+              {enrolling ? (
+                <>
+                  <LoaderCircle className="h-5 w-5 animate-spin" />
+                  Enrolling...
+                </>
+              ) : (
+                <>
+                  <PlayCircle className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                  Start Learning Now
+                </>
+              )}
             </Button>
             
             <Button

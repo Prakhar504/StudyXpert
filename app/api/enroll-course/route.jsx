@@ -48,6 +48,8 @@ export async function GET(req) {
     });
 
     if (courseId) {
+      console.log(`[enroll-course GET] Fetching course ${courseId} for user ${user.primaryEmailAddress.emailAddress}`);
+      
       const queryPromise = db
         .select()
         .from(coursesTable)
@@ -61,6 +63,17 @@ export async function GET(req) {
         .limit(1); // Add limit for single course query
 
       const result = await Promise.race([queryPromise, timeoutPromise]);
+      
+      console.log(`[enroll-course GET] Query result length: ${result.length}`);
+      
+      if (result.length === 0) {
+        console.log(`[enroll-course GET] Course ${courseId} not found or user not enrolled`);
+        return NextResponse.json(
+          { error: "Course not found or you are not enrolled in this course" },
+          { status: 404 }
+        );
+      }
+      
       return NextResponse.json(result);
 
     } else {
